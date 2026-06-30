@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* ── Dark mode: CSS filter approach (consistent, like Dark Reader) ────── */
+/* invert(100%) flips all luminance; hue-rotate(180deg) brings hues back   */
+/* to their correct color family but in dark variants.                      */
+@variant dark (&:is(.dark *));
+
+html.dark {
+  filter: invert(100%) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+/* Counter-invert real images/videos so they keep natural colors */
+html.dark img,
+html.dark video {
+  filter: invert(100%) hue-rotate(180deg) brightness(1.11) contrast(1.11);
+}
+
+/* ── Design Tokens (light mode only — filter handles dark) ────────────── */
+:root {
+  --bg-void: #f2f4fb;
+  --bg-card: rgba(255, 255, 255, 0.72);
+  --bg-glass: rgba(255, 255, 255, 0.55);
+  --border-dim: rgba(0, 0, 0, 0.07);
+  --border-glass: rgba(0, 0, 0, 0.09);
+  /* Dashboard cards: one neutral edge, a bit stronger than gray-200 (no red / white rims) */
+  --dash-border: #b8becd;
+  --dash-border-hover: #9aa3b5;
+  --text-1: #0a0a1a;
+  --text-2: #4b5563;
+  --text-3: #9ca3af;
+  --kpi-grad-from: #0a0a1a;
+  --kpi-grad-to: #e9434a;
+  --brand-grad: linear-gradient(135deg, #e9434a 0%, #ff6b35 60%, #ffb347 100%);
+  --aurora-a: rgba(233, 67, 74, 0.09);
+  --scroll-thumb: #d1d5db;
+  --nav-active-shadow: rgba(233, 67, 74, 0.35);
+}
+
+@theme inline {
+  --color-background: var(--bg-void);
+  --color-foreground: var(--text-1);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg-void);
+  color: var(--text-1);
+  font-family: 'Inter', 'Geist', Arial, Helvetica, sans-serif;
+}
+
+/* ── Glass utilities ──────────────────────────────────────────────────── */
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--dash-border);
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.glass-card:hover {
+  background: var(--bg-glass);
+  border-color: var(--dash-border-hover);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08), 0 0 0 1px color-mix(in srgb, var(--dash-border) 55%, transparent);
+}
+
+/* Reusable dashboard surfaces (CEO, Channels, etc.) */
+.dash-border {
+  border: 1px solid var(--dash-border);
+}
+.dash-border-interactive:hover {
+  border-color: var(--dash-border-hover);
+}
+.dash-divide-b {
+  border-bottom: 1px solid var(--dash-border);
+}
+
+/* ── Gradient text ────────────────────────────────────────────────────── */
+.gradient-text-brand {
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-kpi {
+  background: linear-gradient(135deg, var(--kpi-grad-from) 0%, var(--kpi-grad-to) 85%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Aurora background layer ──────────────────────────────────────────── */
+.aurora-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--bg-void);
+}
+.aurora-bg::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 65vh;
+  background: radial-gradient(ellipse 90% 60% at 50% -5%, var(--aurora-a), transparent 70%);
+}
+.aurora-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--border-dim) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.8;
+}
+
+/* ── Scrollbars ───────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #e9434a; }
+.scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+.scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+/* ── Animations ───────────────────────────────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+
+@keyframes shimmer {
+  0% { background-position: -400% center; }
+  100% { background-position: 400% center; }
+}
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(233,67,74,0.3); }
+  50% { box-shadow: 0 0 30px rgba(233,67,74,0.65), 0 0 60px rgba(233,67,74,0.15); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-spin { animation: spin 1s linear infinite; }
+.animate-shimmer { animation: shimmer 3s linear infinite; }
+.animate-glow { animation: glow-pulse 2.5s ease-in-out infinite; }
+.animate-fade-up { animation: fade-up 0.5s ease forwards; }
+
+/* ── Print / PDF ──────────────────────────────────────────────────────── */
+@media print {
+  header,
+  .aurora-bg,
+  [data-chatpanel],
+  button[title="Export as PDF"],
+  button[title="Open AI assistant"],
+  button[title="Metric Dictionary"] {
+    display: none !important;
+  }
+  html, body { background: white !important; filter: none !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
